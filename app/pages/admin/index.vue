@@ -1,41 +1,42 @@
 <script lang="ts" setup>
 definePageMeta({ middleware: 'admin' })
+
+const adminMenus = [
+  { label: 'Input Data', to: '/admin/input/showroom', icon: 'solar:add-square-bold-duotone' },
+  { label: 'Missing JKT48 Id', to: '/admin/missing_jkt48id', icon: 'material-symbols:badge-outline-rounded' },
+  { label: 'Event', to: '/admin/event', icon: 'solar:calendar-bold-duotone' },
+  { label: 'Setlist', to: '/admin/setlist', icon: 'ph:music-notes-duotone' },
+  { label: 'Showroom', to: '/admin/member', icon: 'solar:videocamera-record-bold-duotone' },
+  { label: 'Stage48', to: '/admin/stage48', icon: 'fluent:people-12-filled' },
+  { label: 'Beta', to: '/admin/beta', icon: 'solar:shield-keyhole-bold-duotone' },
+  { label: 'Fans List', to: '/fans', icon: 'solar:users-group-rounded-bold-duotone' },
+]
 </script>
 
 <template>
   <LayoutRow title="Admin">
-    <div class="space-y-3 px-4">
-      <div class="flex flex-wrap gap-3">
-        <NuxtLink class="bg-container rounded-3xl px-3.5 py-2 text-sm hover:bg-hover" to="/admin/input/showroom">
-          Input Data
+    <div class="space-y-4 px-4 pb-6">
+      <div class="flex flex-wrap gap-2">
+        <NuxtLink
+          v-for="item in adminMenus"
+          :key="item.to"
+          :to="item.to"
+          class="bg-container border border-color-2 hover:bg-hover hover:border-color-1 inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors"
+        >
+          <Icon :name="item.icon" class="size-4 opacity-75" />
+          <span>{{ item.label }}</span>
         </NuxtLink>
-        <NuxtLink class="bg-container rounded-3xl px-3.5 py-2 text-sm hover:bg-hover" to="/admin/missing_jkt48id">
-          Missing JKT48 Id
-        </NuxtLink>
-        <NuxtLink class="bg-container rounded-3xl px-3.5 py-2 text-sm hover:bg-hover" to="/admin/event">
-          Event
-        </NuxtLink>
-        <NuxtLink class="bg-container rounded-3xl px-3.5 py-2 text-sm hover:bg-hover" to="/admin/setlist">
-          Setlist
-        </NuxtLink>
-        <NuxtLink class="bg-container rounded-3xl px-3.5 py-2 text-sm hover:bg-hover" to="/admin/member">
-          Showroom
-        </NuxtLink>
-        <NuxtLink class="bg-container rounded-3xl px-3.5 py-2 text-sm hover:bg-hover" to="/admin/stage48">
-          Stage48
-        </NuxtLink>
-        <NuxtLink class="bg-container rounded-3xl px-3.5 py-2 text-sm hover:bg-hover" to="/admin/beta">
-          Beta
-        </NuxtLink>
-        <NuxtLink class="bg-container rounded-3xl px-3.5 py-2 text-sm hover:bg-hover" to="/fans">
-          Fans List
-        </NuxtLink>
-        <NuxtLink class="bg-container flex items-center gap-1 rounded-3xl px-3.5 py-2 text-sm hover:bg-hover" to="/admin/settings">
-          <Icon name="ic:round-settings" />
-          Settings
-        </NuxtLink>
+        <ButtonPost
+          url="/api/admin/clear_cache"
+          class="bg-red-500/15 border border-red-500/30 text-red-400 hover:bg-red-500 hover:text-white inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors"
+        >
+          <Icon name="material-symbols:delete-sweep-rounded" class="size-4" />
+          <span>Clear Cache</span>
+        </ButtonPost>
       </div>
-      <AdminMissingJiko />
+      <div class="border-t border-color-2 pt-2">
+        <AdminMissingJiko />
+      </div>
     </div>
     <template #sidebar>
       <ClientOnly>

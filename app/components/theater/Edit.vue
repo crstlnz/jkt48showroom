@@ -6,6 +6,7 @@ defineProps<{
 }>()
 const emit = defineEmits<{
   (e: 'dismiss'): void
+  (e: 'editSetlist'): void
 }>()
 
 const editDialog = ref()
@@ -21,7 +22,7 @@ onClickOutside(editDialog, () => {
       <div v-if="pending">
         <Spinner />
       </div>
-      <TheaterForm v-else-if="theater" :theater="theater" :jkt48members="jkt48members ?? []" @dismiss="$emit('dismiss')" />
+      <TheaterForm v-else-if="theater" :theater="theater" :jkt48members="jkt48members ?? []" @dismiss="$emit('dismiss')" @edit-setlist="$emit('editSetlist')" />
       <div v-else>
         Tidak ada data!
       </div>

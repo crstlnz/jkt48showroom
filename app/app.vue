@@ -241,6 +241,7 @@ function applyPwaPromptAction() {
 }
 
 const { isMobile } = useDevice()
+const isMultiPage = computed(() => route.path === '/multi' || route.path.startsWith('/multi/'))
 </script>
 
 <template>
@@ -253,8 +254,8 @@ const { isMobile } = useDevice()
     </div>
     <div
       v-if="showPwaPrompt"
-      :class="{ 'bottom-20!': isMobile }"
-      class="fixed bottom-4 left-1/2 z-belowNav w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-2xl bg-white dark:bg-dark-1 p-4 shadow-xl border border-color-2"
+      :class="{ 'bottom-20!': isMobile || isMultiPage }"
+      class="fixed bottom-4 left-1/2 z-aboveNav w-[calc(100%-1.5rem)] max-w-md -translate-x-1/2 rounded-2xl bg-white dark:bg-dark-1 p-4 shadow-xl border border-color-2"
     >
       <div class="flex items-start gap-3">
         <div

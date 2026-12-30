@@ -15,20 +15,22 @@ const { addNotif } = useNotifications()
 const isLoading = ref(false)
 const jiko = useSessionStorage(`missing-jiko-form-${props.member.room_id}`, () => '')
 
-const hasChanges = computed(() => {
-  return (jiko.value || null) != null
-})
+const hasChanges = computed(() => jiko.value.trim().length > 0)
 
 async function update() {
+  const trimmed = jiko.value.trim()
+  if (!trimmed || isLoading.value) return
+
   try {
     isLoading.value = true
     await $apiFetch('/api/admin/member/jikosokai', {
       method: 'POST',
       query: {
         _id: props.member.member_id,
-        jiko: jiko.value,
+        jiko: trimmed,
       },
     })
+    jiko.value = ''
     addNotif({
       type: 'success',
       title: 'Success',
@@ -38,33 +40,49 @@ async function update() {
     emit('onUpdate', props.member.room_id)
   }
   catch (e: any) {
-    isLoading.value = false
     addNotif({
       type: 'danger',
       title: 'Error',
       duration: 3000,
-      message: e.message,
+      message: e?.data?.message || e?.message || 'Gagal mengupdate jikoshoukai!',
     })
+  }
+  finally {
+    isLoading.value = false
   }
 }
 </script>
 
 <template>
-  <div :key="member.room_id" class="bg-container flex flex-col gap-3 rounded-xl p-3 md:flex-row lg:p-4">
-    <DeferImage :src="member.img ?? $errorPicture" :alt="`${member.name} picture`" class="aspect-video h-32 shrink-0 overflow-hidden rounded-xl border dark:border-none" />
-    <div class="flex flex-1 flex-col gap-1">
-      <div class="text-lg">
+  <div class="bg-container border border-color-2 flex flex-col gap-3 rounded-2xl p-3 sm:flex-row sm:items-start">
+    <DeferImage
+      :src="member.img ?? $errorPicture"
+      :alt="`${member.name} picture`"
+      class="bg-container-2 border border-color-2 aspect-video w-full shrink-0 overflow-hidden rounded-xl object-cover sm:w-36 md:w-40"
+    />
+    <div class="flex min-w-0 flex-1 flex-col gap-2">
+      <div class="truncate text-sm font-semibold md:text-base">
         {{ member.name }}
       </div>
-      <div class="flex gap-3">
-        <textarea v-model="jiko" class="bg-container-2 flex-1 rounded-lg p-3" placeholder="Jikoshoukai..." />
+      <div class="flex flex-col gap-2 sm:flex-row sm:items-start">
+        <textarea
+          v-model="jiko"
+          rows="2"
+          class="bg-container-2 border border-color-2 min-h-18 flex-1 resize-y rounded-lg px-3 py-2 text-sm outline-hidden focus:border-blue-500"
+          placeholder="Jikoshoukai..."
+        />
         <button
           :disabled="!hasChanges || isLoading"
           type="button"
-          class="self-start rounded-full bg-blue-500 px-4 py-2 text-sm text-white transition-transform hover:brightness-90 active:brightness-75 enabled:active:scale-95 disabled:cursor-not-allowed disabled:opacity-70 disabled:brightness-75 md:px-6 md:py-2.5 md:text-base"
+          class="relative inline-flex shrink-0 items-center justify-center rounded-lg bg-blue-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600 disabled:cursor-not-allowed disabled:opacity-40"
           @click="update"
         >
-          <Icon v-if="isLoading" class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2" name="svg-spinners:ring-resize" size="1.5rem" />
+          <Icon
+            v-if="isLoading"
+            class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+            name="svg-spinners:ring-resize"
+            size="1.25rem"
+          />
           <span :class="{ 'opacity-0': isLoading }">Update</span>
         </button>
       </div>
