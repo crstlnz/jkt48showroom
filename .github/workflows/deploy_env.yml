@@ -35,7 +35,7 @@ jobs:
           TEMP_FILE=$(mktemp)
 
           is_forbidden() {
-            [[ "$1" =~ ^(CI_|github_|DEPLOY_) ]]
+            [[ "$1" =~ ^(CI_|github_|DEPLOY_|HOST$) ]]
           }
 
           in_multiline=0

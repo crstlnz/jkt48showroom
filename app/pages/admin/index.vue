@@ -9,6 +9,7 @@ const adminMenus = [
   { label: 'Showroom', to: '/admin/member', icon: 'solar:videocamera-record-bold-duotone' },
   { label: 'Stage48', to: '/admin/stage48', icon: 'fluent:people-12-filled' },
   { label: 'Beta', to: '/admin/beta', icon: 'solar:shield-keyhole-bold-duotone' },
+  { label: 'API Keys', to: '/admin/api-keys', icon: 'solar:key-bold-duotone' },
   { label: 'Fans List', to: '/fans', icon: 'solar:users-group-rounded-bold-duotone' },
 ]
 </script>

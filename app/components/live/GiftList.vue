@@ -51,7 +51,7 @@ function onEnter(el: Element, done: () => void) {
   const htmlEl = el as HTMLElement
   // Force reflow so transition always starts from 0px
   void htmlEl.offsetHeight
-  htmlEl.style.transition = 'height 5s cubic-bezier(0.22, 1, 0.36, 1), opacity 5s ease'
+  htmlEl.style.transition = 'height 350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 350ms ease'
   htmlEl.style.height = `${htmlEl.scrollHeight}px`
   htmlEl.style.opacity = '1'
   let finished = false
@@ -65,7 +65,7 @@ function onEnter(el: Element, done: () => void) {
     if (e.target === htmlEl && e.propertyName === 'height') finish()
   }
   htmlEl.addEventListener('transitionend', onEnd)
-  setTimeout(finish, 5100)
+  setTimeout(finish, 450)
 }
 
 function onAfterEnter(el: Element) {
@@ -86,7 +86,7 @@ function onBeforeLeave(el: Element) {
 function onLeave(el: Element, done: () => void) {
   const htmlEl = el as HTMLElement
   void htmlEl.offsetHeight
-  htmlEl.style.transition = 'height 5s cubic-bezier(0.22, 1, 0.36, 1), opacity 5s ease'
+  htmlEl.style.transition = 'height 350ms cubic-bezier(0.22, 1, 0.36, 1), opacity 350ms ease'
   htmlEl.style.height = '0px'
   htmlEl.style.opacity = '0'
   let finished = false
@@ -100,7 +100,7 @@ function onLeave(el: Element, done: () => void) {
     if (e.target === htmlEl && e.propertyName === 'height') finish()
   }
   htmlEl.addEventListener('transitionend', onEnd)
-  setTimeout(finish, 5100)
+  setTimeout(finish, 450)
 }
 
 function onAfterLeave(el: Element) {
@@ -127,7 +127,7 @@ function getItemHighlightClass(index: number) {
           {{ $t("giftlist") }}
         </h3>
         <span v-if="gifts.length" class="rounded-full bg-container-2 px-2 py-0.5 text-xs font-medium opacity-75">
-          {{ gifts.length }}
+          {{ gifts.length }} gift
         </span>
       </div>
 
@@ -259,7 +259,7 @@ function getItemHighlightClass(index: number) {
           <span>{{ showAll ? 'Show less' : `Show all (${sortedGifts.length})` }}</span>
           <Icon
             name="material-symbols:keyboard-arrow-down-rounded"
-            class="size-4 transition-transform duration-[5000ms] ease-out"
+            class="size-4 transition-transform duration-[350ms] ease-out"
             :class="{ 'rotate-180': showAll }"
           />
         </button>
