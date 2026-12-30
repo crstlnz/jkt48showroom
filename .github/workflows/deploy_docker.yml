@@ -99,3 +99,19 @@ jobs:
             echo '♻️ Restarting containers...' && \
             docker compose up -d ${{ env.IMAGE_NAME }}  && \
             echo '✅ Deployment complete!'"
+
+      - name: 🧹 Purge Cloudflare Cache
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ZONE_ID: ${{ vars.CF_ZONE_ID || '64438de3355f8d3fabc7fe916bfd6836' }}
+        run: |
+          set -eu
+          if [ -z "${CF_API_TOKEN}" ]; then
+            echo "CF_API_TOKEN secret not set; skipping Cloudflare cache purge."
+            exit 0
+          fi
+          curl -fsS -X POST "https://api.cloudflare.com/client/v4/zones/${CF_ZONE_ID}/purge_cache" \
+            -H "Authorization: Bearer ${CF_API_TOKEN}" \
+            -H "Content-Type: application/json" \
+            --data '{"purge_everything":true}' | grep -q '"success":true'
+          echo "✅ Cloudflare cache purged!"
