@@ -7,11 +7,9 @@ type UseApiFetchOptions<T> = NonNullable<Parameters<typeof useFetch<T>>[1]> & {
 }
 
 export function useApiFetch<T>(url: Parameters<typeof useFetch<T>>[0], options: UseApiFetchOptions<T> = {}) {
-  const { useApiKey = false, useSignature = false, ...fetchOptions } = options
-  const { applyRequestHeaders, baseURL, getRequestHeaders, handleResponse } = useApiFetchShared({ includeApiKey: useApiKey, useSignature })
+  const { useApiKey = false, useSignature = false, onResponse, onRequest, ...fetchOptions } = options
+  const { applyRequestHeaders, baseURL, handleResponse } = useApiFetchShared({ includeApiKey: useApiKey, useSignature })
 
-  const onResponse = fetchOptions?.onResponse
-  const onRequest = fetchOptions?.onRequest
   const defaults: NonNullable<typeof fetchOptions> = {
     baseURL,
     key: typeof url === 'string' ? url : 'api-fetch',
@@ -20,17 +18,26 @@ export function useApiFetch<T>(url: Parameters<typeof useFetch<T>>[0], options: 
     credentials: 'include',
     onResponse(ctx) {
       handleResponse(ctx.response, true)
-      if (typeof onResponse === 'function') onResponse(ctx)
+      if (Array.isArray(onResponse)) {
+        for (const fn of onResponse) fn(ctx)
+      }
+      else if (typeof onResponse === 'function') {
+        onResponse(ctx)
+      }
     },
     async onRequest(ctx) {
       await applyRequestHeaders(ctx.options)
-      if (typeof onRequest === 'function') onRequest(ctx)
+      if (Array.isArray(onRequest)) {
+        for (const fn of onRequest) await fn(ctx)
+      }
+      else if (typeof onRequest === 'function') {
+        await onRequest(ctx)
+      }
     },
   }
 
   // for nice deep defaults, please use unjs/defu
   const params = defu(fetchOptions, defaults)
 
-  params.headers = getRequestHeaders(params.headers)
   return useFetch(url, params)
 }

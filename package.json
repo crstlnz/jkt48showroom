@@ -1,7 +1,7 @@
 {
   "name": "jkt48showroom",
   "type": "module",
-  "version": "0.26.28",
+  "version": "0.26.29",
   "engines": {
     "node": "20.x.x"
   },
@@ -42,14 +42,14 @@
     "horoscope": "^2.0.1",
     "jsonwebtoken": "^9.0.2",
     "lite-youtube-embed": "^0.3.4",
-    "nuxt": "^4.5.2",
+    "nuxt": "^4.7.1",
     "photoswipe": "^5.4.4",
     "pinia": "^3.0.3",
     "popmotion": "^11.0.5",
     "sortablejs": "^1.15.6",
     "uuid": "^11.0.3",
     "vidstack": "^1.12.13",
-    "vue": "^3.5.29",
+    "vue": "^3.5.48",
     "vue-chartjs": "^5.3.3",
     "vue-router": "^4.6.4",
     "vue-virtual-scroller": "2.0.0-beta.8",

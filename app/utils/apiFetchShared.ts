@@ -24,7 +24,8 @@ export function useApiFetchShared(options: ApiFetchOptions = {}) {
   const { getHeaders, setCookie } = syncServerCookies()
   const event = import.meta.server ? useRequestEvent() : undefined
   const { applyAccessToken } = useSettings()
-  const defaultTokenHeaders = getHeadersToken()
+  const authUser = import.meta.client ? useState<ShowroomLogin.User | null>('authUser') : null
+  let lastSentTokens = getCurrentSentAuthTokens()
 
   function getRequestHeaders(headersInit?: unknown) {
     const headers = new Headers(toValue(headersInit) as HeadersInit | undefined)
@@ -34,7 +35,13 @@ export function useApiFetchShared(options: ApiFetchOptions = {}) {
       serverHeaders.forEach((value, key) => headers.set(key, value))
     }
 
-    const tokenHeaders = new Headers(defaultTokenHeaders)
+    // Always strip potentially stale auth headers before injecting current tokens
+    headers.delete('Authorization')
+    headers.delete('X-Refresh-Token')
+    headers.delete('X-SR-Token')
+
+    lastSentTokens = getCurrentSentAuthTokens()
+    const tokenHeaders = new Headers(getHeadersToken())
     tokenHeaders.forEach((value, key) => headers.set(key, value))
 
     if (options.includeApiKey) {
@@ -61,7 +68,11 @@ export function useApiFetchShared(options: ApiFetchOptions = {}) {
   }
 
   function handleResponse(response: Response, setStatus = false) {
-    applyHeaderToken(response.headers, applyAccessToken)
+    applyHeaderToken(response.headers, applyAccessToken, lastSentTokens, () => {
+      if (authUser) {
+        authUser.value = null
+      }
+    })
 
     if (!import.meta.server) return
 
