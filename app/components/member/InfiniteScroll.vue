@@ -75,9 +75,9 @@ watch(recentHeight, () => {
 
 <template>
   <div ref="infiniteScroll" class="flex flex-col gap-3 px-3 md:px-4">
-    <div class="flex gap-1 leading-10">
-      <Icon name="iconamoon:history-duotone" class="self-center text-xl text-rose-500 sm:text-2xl" />
-      <h2 class="text-xl font-bold leading-10 sm:text-2xl">
+    <div class="flex items-center gap-2.5">
+      <HeaderIcon icon="iconamoon:history-duotone" color-class="bg-red-500/15 text-red-400" />
+      <h2 class="text-base font-bold md:text-lg xl:text-xl">
         {{ $t(`page.title.recent`) }}
       </h2>
     </div>

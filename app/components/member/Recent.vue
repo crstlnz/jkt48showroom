@@ -3,86 +3,87 @@ const props = defineProps<{
   recent: IRecent
 }>()
 const { $fromNow } = useNuxtApp()
-const date = $fromNow(
-  props.recent.live_info?.date?.end
-    ? props.recent.live_info.date.end
-    : props.recent.created_at,
+const date = computed(() =>
+  $fromNow(
+    props.recent.live_info?.date?.end
+      ? props.recent.live_info.date.end
+      : props.recent.created_at,
+  ),
 )
+
+const isIdn = computed(() => props.recent.type === 'idn')
 </script>
 
 <template>
-  <div class="flex gap-3 py-2 text-center md:py-3">
+  <div class="group flex items-center gap-2.5 py-2.5 first:pt-0 last:pb-0">
     <NuxtLink
       :aria-label="`${recent.member?.name} Live detail`"
       no-prefetch
-      class="relative aspect-square h-18 cursor-pointer overflow-hidden rounded-full drop-shadow-xs md:h-17.5"
+      class="bg-container-2 relative size-14 shrink-0 overflow-hidden rounded-full"
       :to="`/member/${recent.member.url}`"
     >
       <Image
-        class="h-full w-full"
+        class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         :src="recent.member?.img_alt || $errorPicture"
-        :alt="`${recent.member?.name}Display Picture`"
+        :alt="`${recent.member?.name} Display Picture`"
         loading="lazy"
         fit="fill"
         :modifiers="{
           aspectRatio: 1,
           gravity: 'faceCenter',
         }"
-        sizes="72px md:70px"
+        sizes="56px"
         :placeholder="[10, 10, 75, 5]"
         format="webp"
       />
     </NuxtLink>
 
-    <div class="info flex min-w-0 flex-1 flex-col text-left">
-      <div class="name flex flex-1 gap-2">
-        <NuxtLink :to="`/member/${recent.member.url}`" no-prefetch class="min-w-0 flex-1">
-          <div
-            class="truncate text-sm font-bold md:text-base"
-            :title="recent.member?.name"
-          >
-            {{ recent.member?.nickname || recent.member?.name }}
-          </div>
+    <div class="flex min-w-0 flex-1 flex-col gap-1 text-left">
+      <div class="flex items-center gap-1.5">
+        <NuxtLink
+          :to="`/member/${recent.member.url}`"
+          no-prefetch
+          class="min-w-0 flex-1 truncate text-sm font-semibold hover:text-blue-400 transition-colors"
+          :title="recent.member?.name"
+        >
+          {{ recent.member?.nickname || recent.member?.name }}
         </NuxtLink>
+        <span
+          :class="isIdn ? 'bg-red-500/15 text-red-400' : 'bg-sky-500/15 text-sky-400'"
+          class="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-bold leading-none"
+        >
+          {{ isIdn ? 'IDN' : 'SR' }}
+        </span>
         <div
           v-if="recent.member?.is_graduate"
-          class="graduated h-6 w-6 rounded-full bg-red-500 p-0.75 text-white"
+          class="flex size-5 shrink-0 items-center justify-center rounded-full bg-red-500 p-0.5 text-white"
           title="Graduated"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            class="h-full w-full"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="M12 14l9-5-9-5-9 5 9 5z" />
-            <path
-              d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"
-            />
-            <path
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222"
-            />
-          </svg>
+          <Icon name="game-icons:graduate-cap" class="size-3.5" />
         </div>
       </div>
-      <ul class="mt-1 space-y-1 text-xs md:text-sm [&>li]:flex [&>li]:gap-1">
-        <li v-if="recent.live_info.viewers?.num">
-          <Icon :name="recent.live_info.viewers?.is_excitement ? 'ic:round-star' : 'ph:users-bold'" class="self-center text-sm md:text-base" />
-          {{ $n(recent.live_info.viewers?.num) }}
-        </li>
-        <li>
-          <Icon name="ph:clock-bold" class="self-center text-sm md:text-base" />
-          <div>
-            {{ date }}
-          </div>
-        </li>
-      </ul>
-      <div class="mt-2 flex justify-end border-t-2 border-t-neutral-200 pt-2 text-sm dark:border-t-zinc-700/50 md:text-base">
-        <NuxtLink no-prefetch :to="`/recent/${recent.data_id}`">
+
+      <div class="flex items-end justify-between gap-2 text-xs">
+        <div class="flex min-w-0 flex-col gap-0.5 opacity-70">
+          <span v-if="recent.live_info.viewers?.num" class="inline-flex items-center gap-1">
+            <Icon
+              :name="recent.live_info.viewers?.is_excitement ? 'ic:round-star' : 'ph:users-bold'"
+              class="size-3.5 shrink-0"
+              :class="{ 'text-amber-400': recent.live_info.viewers?.is_excitement }"
+            />
+            {{ $n(recent.live_info.viewers.num) }}
+          </span>
+          <span class="inline-flex items-center gap-1 truncate">
+            <Icon name="ph:clock-bold" class="size-3.5 shrink-0" />
+            <span class="truncate">{{ date }}</span>
+          </span>
+        </div>
+
+        <NuxtLink
+          no-prefetch
+          :to="`/recent/${recent.data_id}`"
+          class="shrink-0 text-xs font-medium opacity-75 hover:opacity-100 hover:text-blue-400 transition-colors"
+        >
           Details
         </NuxtLink>
       </div>

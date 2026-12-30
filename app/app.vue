@@ -290,6 +290,9 @@ const isMultiPage = computed(() => route.path === '/multi' || route.path.startsW
         </button>
       </div>
     </div>
+    <ClientOnly>
+      <TurnstileAutoVerify />
+    </ClientOnly>
     <UserCount v-if="user?.is_admin" />
     <NuxtLoadingIndicator />
     <Dialog />

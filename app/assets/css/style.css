@@ -82,11 +82,11 @@
   @apply bg-white dark:bg-dark-2;
 }
 @utility bg-hover {
-  @apply bg-slate-100 dark:bg-slate-200/25;
+  @apply bg-slate-100/80 dark:bg-white/8;
 }
 
 @utility bg-hover-2 {
-  @apply bg-black/10 dark:bg-white/10
+  @apply bg-black/6 dark:bg-white/6;
 }
 
 @utility disable-highlight {

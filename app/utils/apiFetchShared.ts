@@ -56,12 +56,25 @@ export function useApiFetchShared(options: ApiFetchOptions = {}) {
     const headers = getRequestHeaders(requestOptions.headers)
 
     if (options.useSignature) {
+      if (import.meta.server) {
+        const serverApiKey = String(useRuntimeConfig().apiKey || '')
+        if (serverApiKey) {
+          headers.set('x-api-key', serverApiKey)
+        }
+      }
       // const payload = applyNonce(requestOptions)
       const nonce = createNonce()
       const timestamp = Math.floor(Date.now() / 1000)
       headers.set('x-nonce', nonce)
       headers.set('x-timestamp', String(timestamp))
       headers.set('x-signature', await sign(`${nonce}.${timestamp}`))
+
+      if (import.meta.client) {
+        const { getProofHeader } = useTurnstileProof()
+        for (const [key, value] of Object.entries(getProofHeader())) {
+          headers.set(key, value)
+        }
+      }
     }
 
     requestOptions.headers = headers

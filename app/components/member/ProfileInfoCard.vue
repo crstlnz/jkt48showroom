@@ -3,14 +3,17 @@ defineProps<{
   title: string
   icon: string
   iconClass?: string
+  colorClass?: string
 }>()
 </script>
 
 <template>
-  <div class="bg-container flex flex-col rounded-xl p-1.5 md:p-2">
-    <div class="flex items-center gap-2 pb-2.5 text-base font-semibold px-1 pt-1.5">
-      <Icon :name="icon" :class="iconClass" size="1.5rem" />
-      <span>{{ title }}</span>
+  <div class="bg-container flex flex-col gap-2 rounded-xl p-2.5 md:p-3">
+    <div class="flex items-center gap-2">
+      <HeaderIcon :icon="icon" :color-class="colorClass || iconClass || 'bg-sky-500/15 text-sky-400'" />
+      <h2 class="text-base font-bold md:text-lg">
+        {{ title }}
+      </h2>
     </div>
     <slot />
   </div>

@@ -10,6 +10,38 @@ usePageSeo({
 const fetch = useRecentFetch({ changeRoute: false, mode: 'infinite', initPage: 1 })
 const { data: res, query, pending, error } = fetch.data
 const { changePage, refresh, setFilter, onQueryChange } = fetch
+const { exchangeTurnstileToken, clearProof, proofVersion, hasValidProof } = useTurnstileProof()
+const turnstileWidget = ref<{ reset: () => void }>()
+const turnstileError = ref(false)
+const needsTurnstile = computed(() => {
+  const statusCode = (error.value as any)?.statusCode ?? (error.value as any)?.response?.status
+  return statusCode === 403
+})
+
+watch(proofVersion, () => {
+  if (needsTurnstile.value) {
+    refresh()
+  }
+})
+
+onMounted(() => {
+  if (needsTurnstile.value && hasValidProof()) {
+    refresh()
+  }
+})
+
+async function onTurnstileVerified(token: string) {
+  turnstileError.value = false
+  try {
+    await exchangeTurnstileToken(token, 'recent')
+    await refresh()
+  }
+  catch {
+    clearProof()
+    turnstileError.value = true
+    turnstileWidget.value?.reset()
+  }
+}
 const filterOpen = ref(false)
 const isEnded = ref(false)
 const showDuration = ref(false)
@@ -239,7 +271,7 @@ const recentHeight = computed(() => {
           </div>
         </template>
         <Transition name="fade-abs">
-          <div v-if="pending && (dataset?.data?.length ?? 0) === 0" key="loading" class="space-y-2 px-3 md:px-4 md:space-y-4">
+          <div v-if="(pending || (needsTurnstile && !turnstileError)) && (dataset?.data?.length ?? 0) === 0" key="loading" class="space-y-2 px-3 md:px-4 md:space-y-4">
             <PulseRecentDetailCard v-for="index in Array(10).keys()" :key="index" />
           </div>
           <div

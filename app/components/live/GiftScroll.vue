@@ -146,15 +146,16 @@ watch(search, () => {
   >
     <template #before>
       <div
-        class="-z-10 rounded-t-xl border-b border-color-1 bg-white/90 p-3 font-bold backdrop-blur-xs dark:bg-dark-1/90 md:p-4"
+        class="relative z-10 rounded-t-xl border-b border-color-1 bg-white/90 p-3 font-bold backdrop-blur-xs dark:bg-dark-1/90 md:p-4"
       >
         <div class="flex items-center">
-          <div class="flex-1 text-lg xl:text-xl">
-            {{ $t("fansgift") }}
+          <div class="flex flex-1 items-center gap-2 text-lg xl:text-xl">
+            <HeaderIcon icon="solar:users-group-rounded-bold-duotone" color-class="bg-sky-500/15 text-sky-400" />
+            <span>{{ $t("fansgift") }}</span>
           </div>
           <div class="pointer-events-none inset-x-0 mx-3 max-sm:absolute">
             <div class="pointer-events-auto float-right flex items-center rounded-2xl bg-slate-100 p-1.5 text-sm ring-blue-500 focus-within:ring-2 dark:bg-dark-2 max-sm:focus-within:w-full max-sm:focus-within:pl-3" :class="{ 'pl-3 max-sm:w-full': search.length !== 0 }">
-              <input id="search_shortcut" ref="searchEl" v-model="search" class="flex-1 truncate bg-transparent outline-hidden focus-visible:outline-hidden! max-sm:w-0 sm:ml-3" placeholder="Search...">
+              <input ref="searchEl" v-model="search" class="flex-1 truncate bg-transparent outline-hidden focus-visible:outline-hidden! max-sm:w-0 sm:ml-3" placeholder="Search...">
               <button v-if="search.length === 0" aria-label="Search" class="group flex h-7 w-7 items-center justify-center rounded-xl p-1 sm:hover:bg-blue-500" @click="searchEl?.focus()">
                 <Icon name="uil:search" class="h-full w-full text-slate-800  dark:text-white/50 dark:group-hover:text-white" />
               </button>
@@ -177,20 +178,20 @@ watch(search, () => {
             <button type="button" class="user-btn" :aria-label="`${item.name} profile`" @click="(e) => userClick(e, item.id, type)">
               <img
                 :key="item.id"
-                class="h-[70px] w-[70px] rounded-lg bg-slate-100/90 hover:bg-slate-200 dark:bg-slate-100/5 dark:hover:bg-slate-300/10 lg:h-20 lg:w-20"
-                :src="item.type === 'showroom' ? $giftUrl(item.avatar_id) : (item.avatar || $defaultIDNProfilePicture)"
+                class="h-[55px] w-[55px] rounded-lg bg-slate-100/90 object-cover hover:bg-slate-200 dark:bg-slate-100/5 dark:hover:bg-slate-300/10 lg:h-[64px] lg:w-[64px]"
+                :src="item.avatar || (type === 'showroom' ? $avatarURL(item.avatar_id) : $defaultIDNProfilePicture)"
                 :alt="`${item.name} Avatar`"
               >
             </button>
             <div class="min-w-0 flex-1">
               <div :key="item.id" class="flex flex-wrap gap-2 pb-2 md:gap-2.5">
                 <div v-for="gift in item.gifts" :key="item.id + gift.id" v-tooltip="$currency(gift.point)" class="relative">
-                  <div :class="{ 'max-h-[45px] max-w-[45px]': type === 'showroom', 'max-h-[54px] max-w-[54px]': type === 'idn' }">
-                    <img :key="`${item.id}${gift.id}`" :src="gift.img" alt="Gift" class="aspect-square">
+                  <div :class="{ 'h-[35px] w-[35px] sm:h-[38px] sm:w-[38px]': type === 'showroom', 'h-[42px] w-[42px] sm:h-[44px] sm:w-[44px]': type === 'idn' }">
+                    <img :key="`${item.id}${gift.id}`" :src="gift.img" alt="Gift" class="h-full w-full aspect-square object-contain">
                     <div
                       v-if="gift.num > 1"
                       :class="getNumColor(gift.num)"
-                      class="text-stroke absolute -bottom-2.5 right-0 rounded-full text-right text-sm font-extrabold leading-6"
+                      class="text-stroke absolute -bottom-1.5 right-0 rounded-full text-right text-xs font-extrabold leading-5"
                     >
                       x{{ gift.num >= 1000 ? `${(gift.num / 1000).toFixed(0)}k` : gift.num }}
                     </div>

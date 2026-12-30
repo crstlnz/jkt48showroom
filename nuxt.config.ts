@@ -84,11 +84,13 @@ export default defineNuxtConfig({
     pageTransition: { name: 'page', mode: 'out-in' },
   },
   runtimeConfig: {
+    apiKey: process.env.API_KEY ?? '',
     public: {
       isDev,
       api: process.env.NUXT_PUBLIC_API,
       showroomApi: process.env.NUXT_PUBLIC_SHOWROOM_API,
       proxy: process.env.NUXT_PUBLIC_PROXY,
+      turnstileSiteKey: process.env.NUXT_PUBLIC_TURNSTILE_SITE_KEY ?? '',
     },
   },
   watch: ['~/assets/css/theme.css', '~/assets/css/style.css'],

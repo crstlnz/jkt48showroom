@@ -2,10 +2,12 @@
 const props = defineProps<{
   gifts: LogDetail.BaseGiftInfo[]
 }>()
+
 const totalAllGifts = computed(() => {
   if (!props.gifts) return 0
   return props.gifts.reduce((a, b) => a + (b.num * b.point), 0)
 })
+
 const paidGifts = computed(() => {
   if (!props.gifts) return 0
   return props.gifts.filter(i => !i.free).reduce((a, b) => a + (b.num * b.point), 0)
@@ -15,37 +17,51 @@ const freeGifts = computed(() => {
   if (!props.gifts) return 0
   return props.gifts.filter(i => i.free).reduce((a, b) => a + (b.num * b.point), 0)
 })
+
+const paidPercent = computed(() => {
+  if (!totalAllGifts.value) return 0
+  return Math.round((paidGifts.value / totalAllGifts.value) * 100)
+})
+
+const freePercent = computed(() => {
+  if (!totalAllGifts.value) return 0
+  return Math.round((freeGifts.value / totalAllGifts.value) * 100)
+})
 </script>
 
 <template>
-  <div class="rounded-xl mx-3 md:mx-4 bg-container p-3 md:p-4 space-y-1 md:space-y-2">
-    <div class="flex gap-3 justify-between items-center">
-      <div class="font-bold text-lg xl:text-xl">
-        {{ $t('totalgift') }}
+  <div class="bg-container mx-3 space-y-3 rounded-xl p-3 md:mx-4 md:p-4">
+    <div class="flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2">
+        <HeaderIcon icon="bx:bxs-gift" color-class="bg-red-500/15 text-red-400" />
+        <h3 class="text-base font-bold md:text-lg xl:text-xl">
+          {{ $t('totalgift') }}
+        </h3>
       </div>
-      <div class="text-sm">
+      <div class="rounded-full bg-container-2 px-3 py-1 text-xs font-semibold md:text-sm">
         {{ $n(totalAllGifts) }} pts
       </div>
     </div>
-    <div class="bg-yellow-400 h-2 rounded-full overflow-hidden">
+
+    <div class="h-2.5 overflow-hidden rounded-full bg-yellow-400/90">
       <div
-        class="bg-red-400 h-full text-base" :style="{
-          width: `${paidGifts / totalAllGifts * 100}%`,
-        }"
+        class="h-full rounded-full bg-red-400 transition-all duration-500"
+        :style="{ width: `${paidPercent}%` }"
       />
     </div>
-    <div class="space-y-1 text-sm pt-1">
-      <div class="text-red-400 flex gap-1.5 items-center">
-        <Icon name="heroicons:gift-20-solid" />
-        <div class="text-sm">
-          Paid gifts  ({{ Math.round(paidGifts / totalAllGifts * 100) }}%)
-        </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-2 text-xs md:text-sm">
+      <div class="flex items-center gap-1.5 text-red-400">
+        <Icon name="heroicons:gift-20-solid" class="size-4 shrink-0" />
+        <span class="font-medium">Paid gifts</span>
+        <span class="opacity-80">({{ paidPercent }}%)</span>
+        <span class="text-xs opacity-60">· {{ $n(paidGifts) }} pts</span>
       </div>
-      <div class="text-yellow-500 dark:text-yellow-400 flex gap-1.5 items-center">
-        <Icon name="bi:stars" />
-        <div class="text-sm">
-          Free gifts ({{ Math.round(freeGifts / totalAllGifts * 100) }}%)
-        </div>
+      <div class="flex items-center gap-1.5 text-yellow-500 dark:text-yellow-400">
+        <Icon name="bi:stars" class="size-4 shrink-0" />
+        <span class="font-medium">Free gifts</span>
+        <span class="opacity-80">({{ freePercent }}%)</span>
+        <span class="text-xs opacity-60">· {{ $n(freeGifts) }} pts</span>
       </div>
     </div>
   </div>

@@ -7,7 +7,8 @@ const route = useRoute()
 // const { data, pending, error } = await useApiFetch<IDNLivesDetail>(`/api/watch/${route.params.id}/idn`)
 const onLives = useOnLives()
 const { data: lives, pending: pendingSocket } = storeToRefs(onLives)
-const idnEnabled = ref(false)
+const { status: authStatus } = useAuth()
+const idnEnabled = computed(() => authStatus.value === 'authenticated')
 const { members, tryRefresh: tryRefreshMember } = useMembers()
 const currentLive = computed(() => {
   return lives.value?.find(i => i.type === 'idn' && i.url_key === route.params.id) as INowLive | undefined

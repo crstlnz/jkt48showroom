@@ -1,18 +1,21 @@
+import type { AsyncData, NuxtError, UseFetchOptions } from 'nuxt/app'
 import { defu } from 'defu'
 import { useApiFetchShared } from '~/utils/apiFetchShared'
 
-type UseApiFetchOptions<T> = NonNullable<Parameters<typeof useFetch<T>>[1]> & {
+type UseApiFetchOptions<T> = UseFetchOptions<T> & {
   useApiKey?: boolean
   useSignature?: boolean
 }
 
-export function useApiFetch<T>(url: Parameters<typeof useFetch<T>>[0], options: UseApiFetchOptions<T> = {}) {
+export function useApiFetch<T>(url: string | Ref<string> | (() => string), options: UseApiFetchOptions<T> = {}): AsyncData<T | undefined, NuxtError | undefined> {
   const { useApiKey = false, useSignature = false, onResponse, onRequest, ...fetchOptions } = options
   const { applyRequestHeaders, baseURL, handleResponse } = useApiFetchShared({ includeApiKey: useApiKey, useSignature })
 
-  const defaults: NonNullable<typeof fetchOptions> = {
+  const defaults: UseFetchOptions<T> = {
     baseURL,
-    key: typeof url === 'string' ? url : 'api-fetch',
+    key: typeof url === 'string'
+      ? url
+      : 'api-fetch',
     server: true,
     lazy: true,
     credentials: 'include',
@@ -37,7 +40,7 @@ export function useApiFetch<T>(url: Parameters<typeof useFetch<T>>[0], options: 
   }
 
   // for nice deep defaults, please use unjs/defu
-  const params = defu(fetchOptions, defaults)
+  const params = defu(fetchOptions, defaults) as UseFetchOptions<any>
 
-  return useFetch(url, params)
+  return useFetch(url, params) as AsyncData<T | undefined, NuxtError | undefined>
 }

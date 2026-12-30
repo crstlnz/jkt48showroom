@@ -78,64 +78,71 @@ const calculatedGift = computed<RecentUserGifts[]>(() => {
 <template>
   <div class="flex flex-col gap-3 md:gap-4">
     <MemberProfileBanner :room-id="data.room_id" :member="data.room_info" />
-    <div class="mx-3 md:mx-4 flex gap-3 md:gap-4 items-stretch [&>div]:flex-1 max-xl:flex-col">
-      <div class="flex flex-col md:flex-row xl:flex-col gap-3 md:gap-4 flex-wrap">
-        <InfoCard class="flex-1" icon-class="bg-red-500/20 text-red-500 dark:bg-red-300/20 dark:text-red-300" icon="material-symbols:calendar-today">
+    <div class="mx-3 md:mx-4 flex gap-3 md:gap-4 items-stretch max-xl:flex-col">
+      <div class="flex flex-1 flex-col gap-3 md:flex-row md:gap-4 xl:flex-col">
+        <InfoCard
+          class="flex-1"
+          icon-class="bg-red-500/15 text-red-400"
+          icon="material-symbols:calendar-today"
+          :tooltip="$t('sort.date')"
+        >
           <template #default>
-            {{ $dayjs(data?.live_info?.date?.start).locale(locale).format('dddd, DD MMMM YYYY') }}
+            <span class="text-sm font-semibold md:text-base">
+              {{ $dayjs(data?.live_info?.date?.start).locale(locale).format('dddd, DD MMMM YYYY') }}
+            </span>
           </template>
           <template #title>
-            {{ `${$dayjs(data?.live_info?.date?.start).locale(locale).format('hh:mm A')} - ${$dayjs(data?.live_info?.date?.end).locale(locale).format('hh:mm A')}` }}
+            <span class="text-xs opacity-70 md:text-sm">
+              {{ `${$dayjs(data?.live_info?.date?.start).locale(locale).format('hh:mm A')} - ${$dayjs(data?.live_info?.date?.end).locale(locale).format('hh:mm A')}` }}
+            </span>
           </template>
         </InfoCard>
-        <InfoCard class="flex-1" icon-class="bg-yellow-500/20 text-yellow-500 dark:bg-yellow-300/20 dark:text-yellow-300" icon="material-symbols:auto-timer" :title="$t('duration')" :value="formatDuration(data.live_info?.duration ?? 0)" />
+        <InfoCard
+          class="flex-1"
+          icon-class="bg-yellow-500/15 text-yellow-400"
+          icon="material-symbols:auto-timer"
+          :title="$t('duration')"
+          :value="formatDuration(data.live_info?.duration ?? 0)"
+          :tooltip="$t('duration')"
+        />
       </div>
-      <div class="bg-container rounded-xl p-3 md:p-4">
-        <div class="font-bold text-lg xl:text-xl mb-1">
-          Detail
+      <div class="bg-container flex flex-1 flex-col rounded-xl p-3 md:p-4">
+        <div class="mb-2 flex items-center gap-2">
+          <HeaderIcon icon="solar:info-circle-bold-duotone" color-class="bg-sky-500/15 text-sky-400" />
+          <span class="text-base font-bold md:text-lg xl:text-xl">Detail</span>
         </div>
-        <table class="table-auto [&_td]:py-1 xl:[&_td]:py-1.5 text-sm xl:text-base [&_td:first-child]:min-w-37.5 xl:[&_td:first-child]:min-w-50 [&_td:first-child]:opacity-80 font-semibold dark:[&_td:first-child]:opacity-60">
-          <tbody>
-            <tr>
-              <td>
-                Gift
-              </td>
-              <td>
-                <ParserGift :value="data.total_gifts ?? 0" :rate="data.gift_rate" :show-original="true" />
-              </td>
-            </tr>
-            <tr>
-              <td>
-                {{ data.live_info.viewers?.is_excitement ? 'Excitement Point' : 'Viewer' }}
-              </td>
-              <td v-if="data.live_info?.viewers?.num">
-                {{ $n(data.live_info?.viewers?.num ?? 0) }}
-              </td>
-              <td v-else>
-                {{ $t('data.nodata') }}
-              </td>
-            </tr>
-            <tr v-if="data.live_info?.viewers?.active">
-              <td>
-                {{ data.live_info.viewers?.is_excitement ? 'Viewer' : 'Active Viewer' }}
-              </td>
-              <td>
-                {{ $n(data.live_info?.viewers?.active ?? 0) }}
-              </td>
-            </tr>
-            <tr>
-              <td>
-                Comments
-              </td>
-              <td v-if="data?.live_info?.comments?.num">
-                {{ $n(data?.live_info?.comments?.num || 0) }}  <span v-if="data?.live_info?.comments?.users" class="text-sm opacity-80 dark:opacity-60">by {{ $n(data?.live_info?.comments?.users || 0) }} users</span>
-              </td>
-              <td v-else>
-                {{ $t('data.nodata') }}
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="divide-y divide-neutral-200 text-sm dark:divide-zinc-700/50 xl:text-base">
+          <div class="flex items-center justify-between gap-3 py-2 first:pt-1 last:pb-0">
+            <span class="opacity-65">Gift</span>
+            <span class="text-right font-semibold">
+              <ParserGift :value="data.total_gifts ?? 0" :rate="data.gift_rate" :show-original="true" />
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-3 py-2 first:pt-1 last:pb-0">
+            <span class="opacity-65">{{ data.live_info.viewers?.is_excitement ? 'Excitement Point' : 'Viewer' }}</span>
+            <span class="text-right font-semibold">
+              {{ data.live_info?.viewers?.num ? $n(data.live_info.viewers.num) : $t('data.nodata') }}
+            </span>
+          </div>
+          <div v-if="data.live_info?.viewers?.active" class="flex items-center justify-between gap-3 py-2 first:pt-1 last:pb-0">
+            <span class="opacity-65">{{ data.live_info.viewers?.is_excitement ? 'Viewer' : 'Active Viewer' }}</span>
+            <span class="text-right font-semibold">
+              {{ $n(data.live_info.viewers.active) }}
+            </span>
+          </div>
+          <div class="flex items-center justify-between gap-3 py-2 first:pt-1 last:pb-0">
+            <span class="opacity-65">Comments</span>
+            <span v-if="data?.live_info?.comments?.num" class="text-right font-semibold">
+              {{ $n(data.live_info.comments.num) }}
+              <span v-if="data.live_info.comments.users" class="text-xs font-normal opacity-65 md:text-sm">
+                by {{ $n(data.live_info.comments.users) }} users
+              </span>
+            </span>
+            <span v-else class="text-right font-semibold">
+              {{ $t('data.nodata') }}
+            </span>
+          </div>
+        </div>
       </div>
     </div>
 

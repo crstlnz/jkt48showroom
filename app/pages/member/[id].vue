@@ -62,7 +62,9 @@ function getSocialUsername(social: SocialNetwork): string {
     }
 
     const paths = url.pathname.split('/').filter(Boolean)
-    const username = PATH_PREFIXES.value.has(paths[0] ?? '') ? paths[1] : paths[0]
+    const username = PATH_PREFIXES.value.has(paths[0] ?? '')
+      ? paths[1]
+      : paths[0]
 
     if (!username) return social.title
 
@@ -81,9 +83,15 @@ const memberStatCards = computed(() => {
 
   const totalShowroom = (stats.total_live?.showroom || 0) + (stats.missing?.showroom || 0)
   const totalIdn = (stats.total_live?.idn || 0) + (stats.missing?.idn || 0)
-  const mostGiftLink = stats.most_gift?.id ? `/recent/${stats.most_gift.id}` : undefined
-  const longestLiveLink = stats.longest_live?.id ? `/recent/${stats.longest_live.id}` : undefined
-  const lastLiveLink = stats.last_live?.id ? `/recent/${stats.last_live.id}` : undefined
+  const mostGiftLink = stats.most_gift?.id
+    ? `/recent/${stats.most_gift.id}`
+    : undefined
+  const longestLiveLink = stats.longest_live?.id
+    ? `/recent/${stats.longest_live.id}`
+    : undefined
+  const lastLiveLink = stats.last_live?.id
+    ? `/recent/${stats.last_live.id}`
+    : undefined
   const lastLiveEnd = stats.last_live?.date?.end
   const lastLiveValue = !lastLiveEnd
     ? t('data.nodata')
@@ -108,7 +116,9 @@ const memberStatCards = computed(() => {
       label: t('mostgifts'),
       icon: 'solar:gift-bold-duotone',
       iconClass: 'text-yellow-500',
-      value: stats.most_gift?.gift ? n(stats.most_gift.gift, 'currency', 'id') : t('data.nodata'),
+      value: stats.most_gift?.gift
+        ? n(stats.most_gift.gift, 'currency', 'id')
+        : t('data.nodata'),
       headerTo: mostGiftLink,
       valueTo: mostGiftLink,
     },
@@ -117,7 +127,9 @@ const memberStatCards = computed(() => {
       label: t('longestlive'),
       icon: 'material-symbols:clock-loader-60',
       iconClass: 'text-green-500',
-      value: stats.longest_live?.duration ? formatDuration(stats.longest_live.duration, { second: false }) : t('data.nodata'),
+      value: stats.longest_live?.duration
+        ? formatDuration(stats.longest_live.duration, { second: false })
+        : t('data.nodata'),
       headerTo: longestLiveLink,
       valueTo: longestLiveLink,
     },
@@ -134,11 +146,16 @@ const memberStatCards = computed(() => {
 })
 
 const birth = computed(() => {
-  const date = member.value?.birthdate ? new Date(member.value.birthdate) : null
+  const date = member.value?.birthdate
+    ? new Date(member.value.birthdate)
+    : null
   return date
     ? {
         date,
-        horoscope: getSign({ month: date.getMonth() + 1, day: date.getDate() }),
+        horoscope: getSign({
+          month: date.getMonth() + 1,
+          day: date.getDate(),
+        }),
       }
     : null
 })
@@ -204,12 +221,14 @@ useHead({
           <div v-else class="flex flex-col gap-3 md:gap-4">
             <LazyBalloons v-if="member.birthdate && $dayjs(member.birthdate).year($dayjs().year()).isToday() " />
             <MemberProfileBanner :sousenkyo="data?.sousenkyo" :member="member" :room-id="member.showroom_id" />
-            <div v-if="member.jikosokai" class="bg-container mx-3 flex flex-col gap-2 rounded-xl p-4 md:mx-4">
-              <div class="flex items-center gap-2 text-lg xl:text-xl font-semibold">
-                <Icon name="carbon:phrase-sentiment" class="text-pink-500" size="1.8rem" />
-                <span>Jikoshoukai</span>
+            <div v-if="member.jikosokai" class="bg-container mx-3 flex flex-col gap-2 rounded-xl p-3 md:mx-4 md:p-4">
+              <div class="flex items-center gap-2.5">
+                <HeaderIcon icon="carbon:phrase-sentiment" color-class="bg-pink-500/15 text-pink-400" />
+                <h2 class="text-base font-bold md:text-lg">
+                  Jikoshoukai
+                </h2>
               </div>
-              <div class="preformat">
+              <div class="preformat text-sm md:text-base">
                 {{ member.jikosokai }}
               </div>
             </div>
@@ -219,7 +238,7 @@ useHead({
               <SummaryCards :cards="memberStatCards" grid-class="grid-cols-1 md:grid-cols-2 xl:grid-cols-4" />
             </div>
             <div class="flex flex-col-reverse xl:flex-row gap-3 md:gap-4 mx-3 md:mx-4">
-              <MemberProfileInfoCard class="flex-1" :title="`${$t('description')} Showroom`" icon="solar:clipboard-list-bold-duotone" icon-class="text-yellow-500">
+              <MemberProfileInfoCard class="flex-1" :title="`${$t('description')} Showroom`" icon="solar:clipboard-list-bold-duotone" color-class="bg-yellow-500/15 text-yellow-400">
                 <div class="rounded-lg bg-container-2/60 px-2 py-1.5">
                   <ClientOnly>
                     <template #fallback>
@@ -233,75 +252,70 @@ useHead({
                   </ClientOnly>
                 </div>
               </MemberProfileInfoCard>
-              <div v-if="birth || member.bloodType || member.height || memberSocials.length" class="flex flex-col gap-2 sm:grid sm:grid-cols-2 xl:flex xl:flex-row">
-                <MemberProfileInfoCard v-if="birth || member.bloodType || member.height" class="min-w-55" title="Info" icon="solar:user-id-bold-duotone" icon-class="text-blue-500">
-                  <div class="flex flex-col gap-3 pb-2">
-                    <div v-if="birth" class="flex items-center gap-2.5 rounded-lg bg-container-2/60 px-1.5">
-                      <div class="flex size-8 shrink-0 items-center justify-center rounded-md bg-pink-500/10">
-                        <Icon name="twemoji:birthday-cake" class="text-base" />
+              <div v-if="birth || member.bloodType || member.height || memberSocials.length" class="flex flex-col gap-3 sm:grid sm:grid-cols-2 xl:flex xl:flex-row">
+                <MemberProfileInfoCard v-if="birth || member.bloodType || member.height" class="min-w-55" title="Info" icon="solar:user-id-bold-duotone" color-class="bg-sky-500/15 text-sky-400">
+                  <div class="flex flex-col divide-y divide-neutral-200 dark:divide-zinc-700/50">
+                    <div v-if="birth" class="flex items-center gap-2 px-0.5 py-1">
+                      <div class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-pink-500/15">
+                        <Icon name="twemoji:birthday-cake" class="size-4" />
                       </div>
                       <div class="min-w-0">
-                        <div class="text-xs opacity-75">
+                        <div class="text-xs opacity-70">
                           {{ $t("birthdate") }}
                         </div>
-                        <div class="truncate text-sm font-semibold md:text-base">
+                        <div class="truncate text-sm font-semibold">
                           {{ $d(birth.date, 'birthdate') }}
                         </div>
                       </div>
                     </div>
-                    <div v-if="birth && !member.is_group" class="flex items-center gap-2.5 rounded-lg bg-container-2/60 px-1.5">
-                      <div class="flex size-8 shrink-0 items-center justify-center rounded-md bg-purple-500/10">
-                        <Icon :name="`emojione:${birth.horoscope.toLowerCase()}`" class="text-base" />
+                    <div v-if="birth && !member.is_group" class="flex items-center gap-2 px-0.5 py-1">
+                      <div class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-purple-500/15">
+                        <Icon :name="`emojione:${birth.horoscope.toLowerCase()}`" class="size-4" />
                       </div>
                       <div class="min-w-0">
-                        <div class="text-xs opacity-75">
+                        <div class="text-xs opacity-70">
                           {{ $t("horoscope.title") }}
                         </div>
-                        <div class="truncate text-sm font-semibold md:text-base">
+                        <div class="truncate text-sm font-semibold">
                           {{ $t(`horoscope.${birth.horoscope.toLowerCase()}`) }}
                         </div>
                       </div>
                     </div>
-                    <div v-if="member.bloodType" class="flex items-center gap-2.5 rounded-lg bg-container-2/60 px-1.5">
-                      <div class="flex size-8 shrink-0 items-center justify-center rounded-md bg-red-500/10">
-                        <div class="relative">
-                          <Icon name="ic:sharp-bloodtype" class="text-lg text-red-500" />
-                          <div class="absolute left-1/2 top-1/2 -z-10 h-2 w-2 -translate-x-1/2 bg-white" />
-                        </div>
+                    <div v-if="member.bloodType" class="flex items-center gap-2 px-0.5 py-1">
+                      <div class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-red-500/15 text-red-400">
+                        <Icon name="ic:sharp-bloodtype" class="size-4" />
                       </div>
                       <div class="min-w-0">
-                        <div class="text-xs opacity-75">
+                        <div class="text-xs opacity-70">
                           {{ $t("bloodtype") }}
                         </div>
-                        <div class="truncate text-sm font-semibold md:text-base">
+                        <div class="truncate text-sm font-semibold">
                           {{ member.bloodType }}
                         </div>
                       </div>
                     </div>
-                    <div v-if="member.height" class="flex items-center gap-2.5 rounded-lg bg-container-2/60 px-1.5 py-1">
-                      <div class="flex size-8 shrink-0 items-center justify-center rounded-md bg-yellow-500/10">
-                        <Icon name="solar:ruler-pen-bold" class="text-lg text-yellow-500" />
+                    <div v-if="member.height" class="flex items-center gap-2 px-0.5 py-1">
+                      <div class="flex size-7 shrink-0 items-center justify-center rounded-lg bg-yellow-500/15 text-yellow-400">
+                        <Icon name="solar:ruler-pen-bold" class="size-4" />
                       </div>
                       <div class="min-w-0">
-                        <div class="text-xs opacity-75">
+                        <div class="text-xs opacity-70">
                           {{ $t("height") }}
                         </div>
-                        <div class="truncate text-sm font-semibold md:text-base">
+                        <div class="truncate text-sm font-semibold">
                           {{ member.height }}
                         </div>
                       </div>
                     </div>
                   </div>
                 </MemberProfileInfoCard>
-                <MemberProfileInfoCard v-if="memberSocials.length" class="min-w-48" :title="$t('socialmedia')" icon="solar:share-circle-bold-duotone" icon-class="text-blue-500">
+                <MemberProfileInfoCard v-if="memberSocials.length" class="min-w-48" :title="$t('socialmedia')" icon="solar:share-circle-bold-duotone" color-class="bg-sky-500/15 text-sky-400">
                   <div class="flex flex-col gap-1">
-                    <div v-for="social in memberSocials" :key="social.url" class="rounded-lg bg-container-2/60 px-1.5 py-0.5">
-                      <div class="group flex w-full min-w-0 items-center gap-2">
-                        <SocialIcon :social="social" class="size-7 shrink-0 rounded-md transition-colors group-hover:bg-hover" />
-                        <NuxtLink :to="social.url" target="_blank" external class="min-w-0 flex-1 truncate text-sm opacity-75 group-hover:opacity-100 transition-opacity font-semibold leading-7">
-                          {{ getSocialUsername(social) }}
-                        </NuxtLink>
-                      </div>
+                    <div v-for="social in memberSocials" :key="social.url" class="group flex w-full min-w-0 items-center gap-2 rounded-lg bg-container-2/60 px-1.5 py-0.5 transition-colors hover:bg-hover">
+                      <SocialIcon :social="social" class="size-7 shrink-0 rounded-md" />
+                      <NuxtLink :to="social.url" target="_blank" external class="min-w-0 flex-1 truncate text-sm font-medium leading-7 opacity-80 transition-opacity group-hover:opacity-100">
+                        {{ getSocialUsername(social) }}
+                      </NuxtLink>
                     </div>
                   </div>
                 </MemberProfileInfoCard>
@@ -309,38 +323,40 @@ useHead({
             </div>
 
             <div class="flex flex-col gap-3 md:gap-4">
-              <div v-if="member.upcomingTheater?.length" class="p-3 md:p-4 bg-container rounded-xl mx-3 md:mx-4">
-                <div class="flex gap-1 mb-1">
-                  <Icon name="icon-park-twotone:theater" class="self-center text-lg xl:text-xl" />
-                  <h2 class="text-lg xl:text-xl font-bold leading-10">
+              <div v-if="member.upcomingTheater?.length" class="mx-3 flex flex-col gap-3 rounded-xl bg-container p-3 md:mx-4 md:p-4">
+                <div class="flex items-center gap-2.5">
+                  <HeaderIcon icon="icon-park-twotone:theater" color-class="bg-red-500/15 text-red-400" />
+                  <h2 class="text-base font-bold md:text-lg xl:text-xl">
                     {{ $t(`upcoming_theater`) }}
                   </h2>
                 </div>
-                <div class="md:pt-1 grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
+                <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
                   <TheaterCard v-for="theater in member.upcomingTheater" :key="theater.url" :theater="theater" />
                 </div>
               </div>
-              <div v-if="member.recentTheater?.length" class="p-3 md:p-4 bg-container rounded-xl mx-3 md:mx-4">
-                <div class="flex gap-1 mb-1">
-                  <Icon name="icon-park-twotone:theater" class="self-center text-lg xl:text-xl" />
-                  <h2 class="text-lg xl:text-xl font-bold leading-10">
+              <div v-if="member.recentTheater?.length" class="mx-3 flex flex-col gap-3 rounded-xl bg-container p-3 md:mx-4 md:p-4">
+                <div class="flex items-center gap-2.5">
+                  <HeaderIcon icon="icon-park-twotone:theater" color-class="bg-sky-500/15 text-sky-400" />
+                  <h2 class="text-base font-bold md:text-lg xl:text-xl">
                     {{ $t(`recent_theater`) }}
                   </h2>
                 </div>
-                <div class="md:pt-1 grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
+                <div class="grid grid-cols-2 xl:grid-cols-4 gap-3 md:gap-4">
                   <TheaterCard v-for="theater in member.recentTheater" :key="theater.url" :theater="theater" />
                 </div>
               </div>
               <!-- <HomeStats v-if="member?.showroom_id" :room-id="member?.showroom_id" /> -->
               <ClientOnly>
                 <div v-if="!isXL && isShowroomExists" class="px-3 md:px-4">
-                  <div v-if="!member?.showroom_id" class="bg-container flex aspect-video w-full flex-col items-center justify-center rounded-xl p-4 xl:mt-5">
-                    <div class="flex items-center gap-2 self-start text-2xl">
-                      <Icon name="solar:ranking-bold-duotone" class="text-yellow-500" />
-                      <span>Summary Ranking</span>
+                  <div v-if="!member?.showroom_id" class="bg-container flex aspect-video w-full flex-col items-center justify-center rounded-xl p-3 md:p-4 xl:mt-5">
+                    <div class="flex items-center gap-2.5 self-start">
+                      <HeaderIcon icon="solar:ranking-bold-duotone" color-class="bg-yellow-500/15 text-yellow-400" />
+                      <h2 class="text-base font-bold md:text-lg">
+                        Summary Ranking
+                      </h2>
                     </div>
                     <Image class="mx-auto aspect-square w-72 max-w-[80%]" :src="`${$imgCDN}/assets/svg/web/empty-box.svg`" />
-                    <span>{{ $t("data.nodata") }}</span>
+                    <span class="text-sm opacity-75">{{ $t("data.nodata") }}</span>
                   </div>
                   <SummaryRanking v-else-if="member.showroom_id" :room-id="member?.showroom_id" class="xl:mt-5" />
                 </div>
@@ -351,12 +367,18 @@ useHead({
         </div>
       </template>
       <template #actionSection>
-        <div v-if="status === 'authenticated' && isShowroomExists" class="flex gap-1.5 text-xl md:text-base items-center max-md:h-8 max-md:w-8 md:py-1 md:px-3 justify-center rounded-full" :class="{ 'bg-pink-400': isFollow, 'bg-gray-200 hover:bg-gray-300 dark:bg-gray-400 dark:hover:bg-gray-500': !isFollow }" @click="follow">
-          <Icon :name="isFollow ? 'heroicons:user-minus-20-solid' : 'heroicons:user-plus-20-solid'" />
-          <div class="hidden md:block">
+        <button
+          v-if="status === 'authenticated' && isShowroomExists"
+          type="button"
+          class="flex cursor-pointer items-center justify-center gap-1.5 rounded-full text-sm font-medium transition-colors max-md:size-8 md:px-3 md:py-1.5"
+          :class="isFollow ? 'bg-pink-500 text-white hover:bg-pink-600' : 'bg-container border border-color-2 hover:bg-hover'"
+          @click="follow"
+        >
+          <Icon :name="isFollow ? 'heroicons:user-minus-20-solid' : 'heroicons:user-plus-20-solid'" class="size-4" />
+          <span class="hidden md:inline">
             {{ isFollow ? 'Unfollow' : 'Follow' }}
-          </div>
-        </div>
+          </span>
+        </button>
       </template>
       <template #sidebar>
         <ClientOnly>
@@ -366,13 +388,15 @@ useHead({
           </template>
           <HomeLiveNowSide v-if="isXL" class="xl:mt-5" />
           <div v-if="isXL && isShowroomExists">
-            <div v-if="!member?.showroom_id" class="bg-container flex aspect-video w-full flex-col items-center justify-center rounded-xl p-4">
-              <div class="flex items-center gap-2 self-start text-2xl">
-                <Icon name="solar:ranking-bold-duotone" class="text-yellow-500" />
-                <span>Summary Ranking</span>
+            <div v-if="!member?.showroom_id" class="bg-container flex aspect-video w-full flex-col items-center justify-center rounded-xl p-3 md:p-4">
+              <div class="flex items-center gap-2.5 self-start">
+                <HeaderIcon icon="solar:ranking-bold-duotone" color-class="bg-yellow-500/15 text-yellow-400" />
+                <h2 class="text-base font-bold md:text-lg">
+                  Summary Ranking
+                </h2>
               </div>
               <Image class="mx-auto aspect-square w-72 max-w-[80%]" :src="`${$imgCDN}/assets/svg/web/empty-box.svg`" />
-              <span>{{ $t("data.nodata") }}</span>
+              <span class="text-sm opacity-75">{{ $t("data.nodata") }}</span>
             </div>
             <SummaryRanking v-else :room-id="member?.showroom_id" />
           </div>

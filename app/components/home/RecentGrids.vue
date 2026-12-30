@@ -2,12 +2,24 @@
 import { useSettings } from '~/store/settings'
 
 const settings = useSettings()
-const { data, pending, tryRefresh } = useCachedFetch<IApiRecents>('/api/recent', {
+const { proofVersion } = useTurnstileProof()
+const { data, pending, error, refresh, tryRefresh } = useCachedFetch<IApiRecents>('/api/recent', {
   params: {
     group: settings.group,
     type: 'all',
   },
   expireIn: 600000,
+})
+
+const needsTurnstile = computed(() => {
+  const statusCode = (error.value as any)?.statusCode ?? (error.value as any)?.response?.status
+  return statusCode === 403
+})
+
+watch(proofVersion, () => {
+  if (!data.value?.recents?.length) {
+    refresh()
+  }
 })
 
 const { onFocus } = useUserFocus({
@@ -31,7 +43,7 @@ const { locale } = useI18n()
       <MoreButton to="/recent" />
     </template>
 
-    <div v-if="(pending && !data)" key="loading" class="grid grid-cols-1 grid-rows-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 animate-pulse">
+    <div v-if="(pending || needsTurnstile) && !data" key="loading" class="grid grid-cols-1 grid-rows-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 animate-pulse">
       <div v-for="key in 6" :key="key" class="bg-container flex gap-3 rounded-xl p-4 max-sm:nth-[n+4]:hidden max-xl:nth-[n+5]:hidden">
         <div class="aspect-96/135 w-24 2xl:w-28" />
       </div>
