@@ -12,6 +12,7 @@ interface ApiKeyItem {
   lastUsedPath?: string | null
   lastUsedIp?: string | null
   note?: string
+  canCopy?: boolean
   createdAt: string
 }
 
@@ -23,6 +24,7 @@ const expiresAt = ref('')
 const generatedKey = ref('')
 const creating = ref(false)
 const refreshing = ref(false)
+const copyingId = ref<string | null>(null)
 
 function isExpired(key: ApiKeyItem) {
   return !!key.expiresAt && new Date(key.expiresAt) < new Date()
@@ -93,6 +95,22 @@ async function copyKey() {
   addNotif({ type: 'success', message: 'API key disalin.' })
 }
 
+async function copyExistingKey(key: ApiKeyItem) {
+  if (!key.canCopy || copyingId.value) return
+  try {
+    copyingId.value = key._id
+    const result = await $apiFetch<{ key: string }>(`/api/admin/api_keys/${key._id}/reveal`)
+    await navigator.clipboard.writeText(result.key)
+    addNotif({ type: 'success', message: `API key "${key.name}" disalin.` })
+  }
+  catch {
+    addNotif({ type: 'danger', message: 'Gagal menyalin API key.' })
+  }
+  finally {
+    copyingId.value = null
+  }
+}
+
 async function refreshData() {
   try {
     refreshing.value = true
@@ -136,9 +154,6 @@ definePageMeta({ middleware: 'admin' })
           Berlaku sampai <span class="opacity-70">(opsional, kosongkan untuk tanpa batas)</span>
           <input v-model="expiresAt" type="datetime-local" class="bg-container-2 mt-1 w-full rounded-lg px-3 py-2 outline-none">
         </label>
-        <p class="text-xs opacity-70">
-          API key disimpan dalam bentuk hash SHA-256 dan di-cache di memori (TTL 5 menit) agar tidak membebani database.
-        </p>
         <button type="submit" :disabled="creating" class="rounded-xl bg-blue-500 px-4 py-2 text-sm text-white disabled:opacity-50">
           {{ creating ? 'Membuat...' : 'Buat key' }}
         </button>
@@ -186,6 +201,16 @@ definePageMeta({ middleware: 'admin' })
           >
             {{ isExpired(key) ? 'Expired' : key.active ? 'Aktif' : 'Nonaktif' }}
           </span>
+          <button
+            v-if="key.canCopy"
+            type="button"
+            :disabled="copyingId === key._id"
+            class="rounded-lg p-2 hover:bg-hover disabled:opacity-50"
+            title="Copy API key"
+            @click="copyExistingKey(key)"
+          >
+            <Icon :name="copyingId === key._id ? 'svg-spinners:ring-resize' : 'solar:copy-bold'" />
+          </button>
           <button
             type="button"
             class="rounded-lg p-2 hover:bg-hover"
